@@ -179,25 +179,27 @@ fun PlaybackController.applyMediaSegments(
 	val mediaSegmentRepository by fragment.inject<MediaSegmentRepository>()
 
 	fragment?.viewLifecycleOwnerLiveData?.value?.lifecycleScope?.launch {
-		fragment?.clearSkipOverlay()
+		fragment?.binding?.skipOverlay?.setSegments(emptyList())
 		val mediaSegments = runCatching {
 			mediaSegmentRepository.getSegmentsForItem(item)
 		}.getOrNull().orEmpty()
 
 		ensureActive()
 		// Playback may have ended while the media segments were loading
-		if (!hasFragment()) return@launch
+		if (!hasFragment() || currentlyPlayingItem?.id != item.id) return@launch
 
+		val prompts = mutableListOf<MediaSegmentDto>()
 		for (mediaSegment in mediaSegments) {
 			val action = mediaSegmentRepository.getMediaSegmentAction(mediaSegment)
 
 			when (action) {
 				MediaSegmentAction.SKIP -> addSkipAction(mediaSegment)
-				MediaSegmentAction.ASK_TO_SKIP -> addAskToSkipAction(mediaSegment)
+				MediaSegmentAction.ASK_TO_SKIP -> prompts.add(mediaSegment)
 				MediaSegmentAction.NOTHING -> Unit
 			}
 		}
 
+		fragment.binding.skipOverlay.setSegments(prompts)
 		callback()
 	}
 }
@@ -212,18 +214,6 @@ private fun PlaybackController.addSkipAction(mediaSegment: MediaSegmentDto) {
 			fragment.lifecycleScope.launch(Dispatchers.Main) {
 				seek(mediaSegment.end.inWholeMilliseconds, true)
 			}
-		}
-		// Segments at position 0 will never be hit by ExoPlayer so we need to add a minimum value
-		.setPosition(mediaSegment.start.inWholeMilliseconds.coerceAtLeast(1))
-		.setDeleteAfterDelivery(false)
-		.send()
-}
-
-@OptIn(UnstableApi::class)
-private fun PlaybackController.addAskToSkipAction(mediaSegment: MediaSegmentDto) {
-	mVideoManager.mExoPlayer
-		.createMessage { _, _ ->
-			fragment?.askToSkip(mediaSegment.end)
 		}
 		// Segments at position 0 will never be hit by ExoPlayer so we need to add a minimum value
 		.setPosition(mediaSegment.start.inWholeMilliseconds.coerceAtLeast(1))

@@ -556,6 +556,11 @@
     <string name="lbl_subtitle_text_stroke_color">Color de contorno</string>
     <string name="segment_action_nothing">No hacer nada</string>
     <string name="segment_action_skip">Saltar</string>
+    <string name="segment_skip_intro">Omitir introducción</string>
+    <string name="segment_skip_recap">Omitir resumen</string>
+    <string name="segment_skip_outro">Omitir créditos</string>
+    <string name="segment_skip_preview">Omitir avance</string>
+    <string name="segment_skip_commercial">Omitir publicidad</string>
     <string name="segment_type_commercial">Publicidad</string>
     <string name="segment_type_intro">Intros</string>
     <string name="segment_type_preview">Adelantos</string>
